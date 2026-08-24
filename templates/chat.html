@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMate AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+</head>
+
+<body>
+
+  <div class="page">
+    <div class="shell">
+
+      <div class="overlay" id="overlay"></div>
+
+      <!-- sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <div class="brand" id="brandHome" role="button" tabindex="0">
+            <span class="brand-mark">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L14.2 9.2L21 12L14.2 14.8L12 22L9.8 14.8L3 12L9.8 9.2L12 2Z" fill="white" />
+              </svg>
+            </span>
+
+            <span class="brand-name" style="text-decoration: none;">StudyMate</span>
+          </div>
+          <button class="icon-btn only-mobile" id="closeSidebar" aria-label="Close sidebar">✕</button>
+        </div>
+
+        <button class="new-chat-btn" id="newChatBtn">
+          <span>+</span> New chat
+        </button>
+
+        <div id="pinnedChatsSection" class="pinned-chats-section">
+          <div class="sidebar-label pinned-label">
+            Pinned
+          </div>
+          <nav id="pinnedChatList" class="pinned-chat-list"></nav>
+        </div>
+        <div id="pinnedSeparator" class="pinned-separator"></div>
+        <div class="sidebar-label">Recent</div>
+        <nav class="chat-list" id="chatList">
+        </nav>
+
+        <div class="sidebar-footer" id="sidebarFooter">
+          <button class="profile-trigger" id="profileTrigger" type="button">
+            <div class="avatar">{{ initials }}</div>
+            <div class="sidebar-footer-text">
+              <p class="user-name">{{ user.full_name if user else "Guest" }}</p>
+              <p class="user-plan">Free plan</p>
+            </div>
+          </button>
+          <div class="gear-settings-wrap">
+            <button class="icon-btn" id="gearSettingsBtn" aria-label="Settings">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+            </button>
+
+            <div class="gear-settings-popup" id="gearSettingsPopup">
+              <a href="/register" class="profile-menu-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="8.5" cy="7" r="4" />
+                  <line x1="20" y1="8" x2="20" y2="14" />
+                  <line x1="17" y1="11" x2="23" y2="11" />
+                </svg>
+                Sign up
+              </a>
+              <a href="/login" class="profile-menu-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                  <polyline points="10 17 15 12 10 7" />
+                  <line x1="15" y1="12" x2="3" y2="12" />
+                </svg>
+                Log in
+              </a>
+            </div>
+          </div>
+
+          <div class="profile-menu" id="profileMenu">
+            <a href="/profile" class="profile-menu-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              Add Profile
+            </a>
+            <button type="button" class="profile-menu-item" id="settingsToggleBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              <span>Settings</span>
+              <svg class="settings-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+
+            <div class="settings-submenu" id="settingsSubmenu">
+              <a href="/register" class="profile-menu-item profile-menu-subitem">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="8.5" cy="7" r="4" />
+                  <line x1="20" y1="8" x2="20" y2="14" />
+                  <line x1="17" y1="11" x2="23" y2="11" />
+                </svg>
+                Sign up
+              </a>
+              <a href="/login" class="profile-menu-item profile-menu-subitem">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                  <polyline points="10 17 15 12 10 7" />
+                  <line x1="15" y1="12" x2="3" y2="12" />
+                </svg>
+                Log in
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- main -->
+      <main class="main">
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="icon-btn only-mobile" id="openSidebar" aria-label="Open sidebar">☰</button>
+            <span class="topbar-title" id="topbarTitle">StudyMate AI</span>
+          </div>
+          <div class="topbar-right" id="topbarRight">
+            <div class="chat-menu" id="chatMenu">
+              <button class="icon-btn" id="chatMenuBtn" aria-label="Chat options">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round">
+                  <circle cx="5" cy="12" r="1.5" />
+                  <circle cx="12" cy="12" r="1.5" />
+                  <circle cx="19" cy="12" r="1.5" />
+                </svg>
+              </button>
+              <div class="chat-menu-dropdown" id="chatMenuDropdown">
+                <button type="button" class="chat-menu-item" id="pinChatBtn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5L12 2z" />
+                  </svg>
+                  <span id="pinChatText">Pin chat</span>
+                </button>
+                <button type="button" class="chat-menu-item" id="renameChatBtn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                  </svg>
+                  Rename
+                </button>
+                <div class="chat-menu-divider"></div>
+                <button type="button" class="chat-menu-item chat-menu-item-danger" id="deleteChatBtn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  </svg>
+                  Delete chat
+                </button>
+              </div>
+            </div>
+            <div class="topbar-profile" id="topbarProfile">
+              <button class="avatar avatar-sm" id="topbarAvatarBtn" type="button" aria-label="View profile">{{ initials
+                }}</button>
+
+              <div class="topbar-profile-popup" id="topbarProfilePopup">
+                <div class="profile-popup-header">
+                  <div class="avatar" id="popupAvatar">{{ initials }}</div>
+                  <div>
+                    <p class="profile-popup-name" id="popupName">—</p>
+                    <p class="profile-popup-sub" id="popupCountry">—</p>
+                  </div>
+                </div>
+                <div class="profile-popup-divider"></div>
+                <div class="profile-popup-grid" id="profilePopupGrid"></div>
+                <div class="profile-popup-footer">
+                  <a href="/profile" class="profile-popup-edit">Edit Profile</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- empty / landing state -->
+        <section class="empty-state" id="emptyState">
+          <div class="empty-mark">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L14.2 9.2L21 12L14.2 14.8L12 22L9.8 14.8L3 12L9.8 9.2L12 2Z" fill="white" />
+            </svg>
+          </div>
+          <h1 class="empty-title">StudyMate AI</h1>
+          <p class="empty-subtitle">Your intelligent assistant for scholarships, universities, visas, and everything
+            about studying abroad.</p>
+
+          <div class="quick-topics" id="quickTopics">
+            <button class="topic-pill" data-prompt="Tell me about the GKS scholarship."><span>🇰🇷</span>GKS
+              Scholarship</button>
+            <button class="topic-pill" data-prompt="Tell me about the MEXT scholarship."><span>🇯🇵</span>MEXT
+              Scholarship</button>
+            <button class="topic-pill" data-prompt="What's the visa process for studying abroad?"><span>🌍</span>Visa
+              Process</button>
+            <button class="topic-pill"
+              data-prompt="How do I choose the right university abroad?"><span>🎓</span>Universities</button>
+          </div>
+
+          <div class="composer composer-hero">
+            <textarea id="heroInput" placeholder="Ask anything about studying abroad..." rows="1"></textarea>
+            <button class="send-btn" id="heroSendBtn" aria-label="Send">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- chat state (example markup — populate dynamically later) -->
+        <section class="chat-view" id="chatView">
+          <div class="messages" id="messages">
+          </div>
+
+          <div class="composer composer-chat">
+            <textarea id="chatInput" placeholder="Ask a follow-up..." rows="1"></textarea>
+            <button class="send-btn" id="chatSendBtn" aria-label="Send">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+              </svg>
+            </button>
+          </div>
+        </section>
+        <p class="ai-disclaimer">StudyMate AI can make mistakes. If you doubt the response is inaccurate please ask
+          again.</p>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Delete chat confirmation modal -->
+  <div class="modal-overlay" id="deleteModal">
+
+    <div class="delete-modal">
+
+      <div class="delete-modal-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18" />
+          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+        </svg>
+      </div>
+
+      <h3>Delete chat?</h3>
+
+      <p>
+        This conversation will be permanently deleted.
+        This action cannot be undone.
+      </p>
+
+      <div class="delete-modal-actions">
+
+        <button type="button" class="delete-cancel-btn" id="cancelDeleteBtn">
+          Cancel
+        </button>
+
+        <button type="button" class="delete-confirm-btn" id="confirmDeleteBtn">
+          Delete
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>
